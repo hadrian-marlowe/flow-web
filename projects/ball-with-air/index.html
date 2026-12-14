@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ball with Air · Roman Jack</title>
+  <meta name="description" content="How much does air change a ball's flight? A physics simulation by Roman Jack.">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main class="page">
+    <header class="project-header">
+      <a class="home-link" href="../../">Roman Jack</a>
+      <h1>Ball with Air</h1>
+    </header>
+
+    <div class="sim-layout">
+      <section class="sim-area" aria-label="Simulation">
+        <div class="full-only equation-banner">
+          <div class="banner-top"><span class="hint">click a number in the equation to change it</span><span class="path-pick">equation for path <button type="button" data-select-path="0" class="pick-a">A</button><button type="button" data-select-path="1" class="pick-b">B</button></span></div>
+          <div class="equation" id="equation"></div>
+          <div class="equation" id="drag-line"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="canvas-box"><canvas id="sim-canvas" aria-label="The ball's path with air and with no air"></canvas></div>
+        <p class="buoyancy-notes" id="buoyancy-notes" hidden></p>
+        <table class="readout" id="readout"></table>
+        <div class="full-only playback-bar">
+          <span class="clock" id="clock"></span>
+          <input type="range" id="time-slider" min="0" max="1000" value="0" aria-label="time">
+          <div class="bar-row"><button type="button" id="step">Step ›</button><label class="check"><input type="checkbox" id="pause-every"> pause every</label><input id="pause-interval" value="0.5" inputmode="decimal" aria-label="pause every, seconds"> s
+            <label>jump to t <input id="jump-to" inputmode="decimal" aria-label="jump to time, seconds"></label><button type="button" id="jump-go">Go</button><button type="button" id="clear-marks">Clear markers</button></div>
+          <div class="bar-row">speed <label class="check"><input type="radio" name="speed" value="0.25"> 0.25×</label><label class="check"><input type="radio" name="speed" value="0.5"> 0.5×</label><label class="check"><input type="radio" name="speed" value="1"> 1×</label></div>
+        </div>
+        <div class="play-buttons">
+          <button type="button" id="play">Pause</button>
+          <button type="button" id="replay">Replay</button>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Controls">
+        <h2 class="question">How much does air change a ball's flight?</h2>
+        <div class="main-boxes">
+          <label for="box-speed">speed</label><input id="box-speed" data-key="speed" inputmode="decimal"><span>m/s</span>
+          <label for="box-angle">angle</label><input id="box-angle" data-key="angle" inputmode="decimal"><span>°</span>
+          <label for="box-size">size</label><input id="box-size" data-key="size" inputmode="decimal"><span>cm</span>
+          <label for="box-howHeavy">how heavy</label><input id="box-howHeavy" data-key="howHeavy" inputmode="decimal"><span>kg</span>
+          <label for="box-density">density</label><input id="box-density" data-key="density" inputmode="decimal"><span>kg/m³</span>
+          <label for="box-startHeight">starting height</label><input id="box-startHeight" data-key="startHeight" inputmode="decimal"><span>m</span>
+        </div>
+        <div class="presets">
+          <button type="button" data-preset="pingPong">ping-pong ball</button>
+          <button type="button" data-preset="baseball">baseball</button>
+          <button type="button" data-preset="volleyball">volleyball</button>
+          <button type="button" data-preset="shotPut">shot put</button>
+          <button type="button" data-preset="bowlingBall">bowling ball</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <button type="button" class="open-full" id="open-full-controls">Open full controls</button>
+      </section>
+
+      <aside class="full-panel" id="full-panel" aria-label="Full controls">
+        <div class="panel-top"><h2>Full controls</h2><button type="button" id="close-full-controls">Close ✕</button></div>
+        <p class="status" role="status"></p>
+      <details class="panel-section" data-section="launch" open>
+        <summary>Launch</summary>
+        <div class="grid"><span></span><span class="col-a">Path A</span><span class="col-b">Path B</span>
+          <span class="row-label">starting x (x0) m</span><input data-path="0" data-key="x0" inputmode="decimal" aria-label="Path A starting x (x0) m"><input data-path="1" data-key="x0" inputmode="decimal" aria-label="Path B starting x (x0) m">
+          <span class="row-label">starting height (y0) m</span><input data-path="0" data-key="y0" inputmode="decimal" aria-label="Path A starting height (y0) m"><input data-path="1" data-key="y0" inputmode="decimal" aria-label="Path B starting height (y0) m">
+          <span class="row-label">speed (v0) m/s</span><input data-path="0" data-key="v0" inputmode="decimal" aria-label="Path A speed (v0) m/s"><input data-path="1" data-key="v0" inputmode="decimal" aria-label="Path B speed (v0) m/s">
+          <span class="row-label">angle (θ) °</span><input data-path="0" data-key="angleDeg" inputmode="decimal" aria-label="Path A angle (θ) °"><input data-path="1" data-key="angleDeg" inputmode="decimal" aria-label="Path B angle (θ) °">
+          <span class="row-label">horizontal speed (vx) m/s</span><input data-path="0" data-key="vx" inputmode="decimal" aria-label="Path A horizontal speed (vx) m/s"><input data-path="1" data-key="vx" inputmode="decimal" aria-label="Path B horizontal speed (vx) m/s">
+          <span class="row-label">vertical speed (vy) m/s</span><input data-path="0" data-key="vy" inputmode="decimal" aria-label="Path A vertical speed (vy) m/s"><input data-path="1" data-key="vy" inputmode="decimal" aria-label="Path B vertical speed (vy) m/s">
+        </div>
+        <p class="note">v0, θ linked to vx, vy</p>
+        <label class="check"><input type="checkbox" id="show-path-b"> show path B</label>
+      </details>
+      <details class="panel-section" data-section="air" open>
+        <summary>Air resistance</summary>
+        <div class="grid"><span></span><span class="col-a">Path A</span><span class="col-b">Path B</span>
+          <span class="row-label">air on</span><label class="check"><input type="checkbox" data-air-on="0"> A</label><label class="check"><input type="checkbox" data-air-on="1"> B</label>
+          <span class="row-label">density (ρ) kg/m³</span><input data-path="0" data-key="rho" inputmode="decimal" aria-label="Path A density (ρ) kg/m³"><input data-path="1" data-key="rho" inputmode="decimal" aria-label="Path B density (ρ) kg/m³">
+          <span class="row-label">diameter (d) cm</span><input data-path="0" data-key="d" inputmode="decimal" aria-label="Path A diameter (d) cm"><input data-path="1" data-key="d" inputmode="decimal" aria-label="Path B diameter (d) cm">
+          <span class="row-label">area (A) m²</span><input data-path="0" data-key="area" inputmode="decimal" aria-label="Path A area (A) m²"><input data-path="1" data-key="area" inputmode="decimal" aria-label="Path B area (A) m²">
+          <span class="row-label">drag coefficient (C_d)</span><input data-path="0" data-key="cd" inputmode="decimal" aria-label="Path A drag coefficient (C_d)"><input data-path="1" data-key="cd" inputmode="decimal" aria-label="Path B drag coefficient (C_d)">
+          <span class="row-label">mass (m) kg</span><input data-path="0" data-key="mass" inputmode="decimal" aria-label="Path A mass (m) kg"><input data-path="1" data-key="mass" inputmode="decimal" aria-label="Path B mass (m) kg">
+        </div>
+        <p class="note">d and A are linked</p>
+      </details>
+      <details class="panel-section" data-section="gravity">
+        <summary>Gravity</summary>
+        <div class="grid one"><span class="row-label">gravity (g) m/s²</span><input data-key="g" inputmode="decimal" aria-label="gravity (g) m/s²"></div>
+        <div class="button-row"><button type="button" data-gravity="9.8">Earth</button><button type="button" data-gravity="1.6">Moon</button><button type="button" data-gravity="3.7">Mars</button><button type="button" data-gravity="24.8">Jupiter</button></div>
+      </details>
+      <details class="panel-section" data-section="view">
+        <summary>View</summary>
+        <div class="grid"><span></span><span class="col-a">min</span><span class="col-b">max</span>
+          <span class="row-label">x axis (m)</span><input data-axis="xmin" inputmode="decimal" aria-label="x axis min"><input data-axis="xmax" inputmode="decimal" aria-label="x axis max">
+          <span class="row-label">y axis (m)</span><input data-axis="ymin" inputmode="decimal" aria-label="y axis min"><input data-axis="ymax" inputmode="decimal" aria-label="y axis max">
+        </div>
+        <div class="button-row"><button type="button" id="autofit">Auto-fit axes</button></div>
+        <label class="check"><input type="checkbox" data-show="arrows" checked> arrows</label>
+        <label class="check"><input type="checkbox" data-show="labels" checked> numbers on ball</label>
+        <label class="check"><input type="checkbox" data-show="cross" checked> equation × (where the formula says)</label>
+      </details>
+      <details class="panel-section" data-section="readout" open>
+        <summary>Readout</summary>
+        <table class="full-readout" id="full-readout"></table>
+      </details>
+      </aside>
+    </div>
+
+    <article class="writeup">
+      <section class="writeup-section">
+        <h2 class="writeup-heading">Questions</h2>
+        <ul class="questions">
+          <li>How much does air change a ball's flight?</li>
+          <li>Which properties of a ball affect which aspects of its path?</li>
+        </ul>
+        <p class="after-questions">That is why area, fluid density, etc. are adjustable.</p>
+      </section>
+      <section class="writeup-section">
+        <h2 class="writeup-heading">Cannonball story</h2>
+        <p>I wanted to make this simulation especially good for hypotheticals, so I tested it on an early physics problem that I had originally gotten wrong. The problem is: if you have a cannon on a cliff and you shoot it at the same time another cannonball falls from the same height, which will hit the ground first without air resistance? I thought, obviously it will be the cannonball, because it's moving so fast. So I put this scenario into the simulation, turned off air resistance, and to my surprise they landed at the same time. Then I was curious to see what would happen with air resistance, and when I turned it on, the ball from the cannon actually landed about 0.03 seconds after the first ball. This was completely unexpected, and after investigating the simulation for any bugs or malfunctions, I realized it worked perfectly and that it was just because of the equation for drag.</p>
+      </section>
+      <section class="writeup-section">
+        <h2 class="writeup-heading">How I checked it</h2>
+        <p>I checked the simulation against the equations I was taught in my physics class. However, there is no clean equation once you add in air resistance, so the simulation works in tiny slices of time. The smaller the slices, the more accurate the simulation, but the more work the computer has to do. (P.S. If you open the full controls, the readout shows how far off the simulation is from the equation, labeled "sim−eq".)</p>
+      </section>
+      <section class="writeup-section">
+        <h2 class="writeup-heading">What I learned</h2>
+        <p>I learned how the area, mass, and speed of the ball affect the significance that air resistance has on it. I learned how the angle changes the maximum distance it travels.</p>
+      </section>
+      <section class="writeup-section">
+        <h2 class="writeup-heading">How I built it</h2>
+        <p>I built this simulation with AI and the help of my computer science teacher. I was the architect, planning, drawing, and making the designs, ensuring that it worked with the physics and did not miss any details. AI was my construction crew, building the code and making sure there were no major holes or subpar craftsmanship. My teacher was the tester, playing with the simulation, seeing what it could do, and giving me an outside perspective of somebody who doesn't know any physics.</p>
+      </section>
+      <section class="writeup-section">
+        <h2 class="writeup-heading">Code</h2>
+        <ul class="code-links">
+          <li><a href="https://github.com/hadrian-marlowe/flow-project">Python code</a></li>
+          <li><a href="https://github.com/hadrian-marlowe/flow-web">JavaScript code</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer">© Roman Jack</footer>
+
+  <script type="module">
+    import { startPage } from "./sim.js";
+    import { attachFullControls } from "./full-controls.js";
+    window.flowPage = startPage(document); // also handy in the browser console for checking
+    attachFullControls(window.flowPage, document);
+  </script>
+</body>
+</html>
