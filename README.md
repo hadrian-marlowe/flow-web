@@ -4,8 +4,7 @@ Roman Jack's portfolio site: a home page plus one page per physics simulation.
 
 **This is the simplified web version.** The simulations here are a separate
 JavaScript copy, made for anyone to try in a browser. The full version, with
-everything, is the Python project:
-https://github.com/hadrian-marlowe/flow-project
+everything, is a Python project kept in a private repo.
 
 The JavaScript physics is checked against the Python version: its tests must
 match numbers saved from the Python engine (`tests/python-reference.json`).

@@ -26,12 +26,9 @@ test("the write-up sections come in order, with no Physics section", () => {
   assert.ok(!headings.includes("Physics"));
 });
 
-test("the code section has two labelled links: Python and JavaScript", () => {
+test("the code section has one labelled link: the JavaScript code (Python repo is private)", () => {
   const code = raw.slice(raw.indexOf(">Code</h2>"), raw.indexOf("</section>", raw.indexOf(">Code</h2>")));
   const links = [...code.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(links, [
-    ["https://github.com/hadrian-marlowe/flow-project", "Python code"],
-    ["https://github.com/hadrian-marlowe/flow-web", "JavaScript code"],
-  ]);
+  assert.deepEqual(links, [["https://github.com/hadrian-marlowe/flow-web", "JavaScript code"]]);
   assert.ok(!code.includes("<p>The Python version"), "student asked 2026-12-14 to drop the sentence");
 });

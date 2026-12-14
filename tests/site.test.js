@@ -6,9 +6,9 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const CODE_LINK = "https://github.com/hadrian-marlowe/flow-project";
-// The only outside links allowed: the student's two code repos (Python, and this site's JavaScript).
-const ALLOWED_LINKS = [CODE_LINK, "https://github.com/hadrian-marlowe/flow-web"];
+// The only outside link allowed: this site's own code. (The Python repo,
+// flow-project, was made private on 2026-12-14, so linking it would show visitors a 404.)
+const ALLOWED_LINKS = ["https://github.com/hadrian-marlowe/flow-web"];
 const HOME_LINE =
   "An upcoming physicist currently enrolled in high school, trying to understand the laws of the universe through code as well as physics.";
 
@@ -50,4 +50,10 @@ test("home page has the name and the student's line", () => {
   assert.ok(html.includes(HOME_LINE), "the home-page line must be word for word");
   assert.ok(html.includes('href="projects/ball-with-air/"'));
   assert.match(html, /© Roman Jack/);
+});
+
+test("nothing links to the private Python repo", () => {
+  for (const file of [...siteFiles(), join(ROOT, "README.md")]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /github\.com\/hadrian-marlowe\/flow-project/, relative(ROOT, file));
+  }
 });
